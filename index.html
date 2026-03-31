@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Flow my product business — offline inventory, barcode scanning, stock alerts, and weekly reports for small shops.">
+    <title>Flow my product business — Inventory, Barcode &amp; Reports</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-deep: #070b14;
+            --bg-card: rgba(15, 23, 42, 0.65);
+            --accent: #2dd4bf;
+            --accent-dim: rgba(45, 212, 191, 0.15);
+            --accent-glow: rgba(45, 212, 191, 0.35);
+            --amber: #fbbf24;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: rgba(45, 212, 191, 0.12);
+        }
+
+        body {
+            font-family: 'DM Sans', system-ui, sans-serif;
+            font-optical-sizing: auto;
+            background: var(--bg-deep);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 255, 255, 0.015) 2px,
+                rgba(255, 255, 255, 0.015) 4px
+            );
+            z-index: 1000;
+        }
+
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 48px 22px 56px;
+            background:
+                radial-gradient(ellipse 90% 70% at 50% -20%, rgba(45, 212, 191, 0.18) 0%, transparent 55%),
+                radial-gradient(ellipse 60% 50% at 100% 60%, rgba(251, 191, 36, 0.06) 0%, transparent 45%),
+                linear-gradient(165deg, #070b14 0%, #0f172a 45%, #070b14 100%);
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: linear-gradient(to top, var(--bg-deep), transparent);
+            pointer-events: none;
+        }
+
+        .barcode-deco {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 28px;
+            opacity: 0.55;
+        }
+
+        .barcode-deco span {
+            display: block;
+            width: 3px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 1px;
+        }
+
+        .barcode-deco span:nth-child(odd) { height: 48px; }
+        .barcode-deco span:nth-child(3n) { width: 5px; opacity: 0.8; }
+
+        .badge {
+            display: inline-block;
+            border: 1px solid var(--border);
+            background: var(--accent-dim);
+            color: var(--accent);
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.2rem, 6.5vw, 3.85rem);
+            font-weight: 800;
+            line-height: 1.08;
+            margin-bottom: 16px;
+            letter-spacing: -0.03em;
+        }
+
+        .hero h1 .line2 {
+            display: block;
+            background: linear-gradient(105deg, #5eead4, #2dd4bf 40%, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero .tagline {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+            font-weight: 600;
+            color: var(--amber);
+            margin-bottom: 14px;
+            letter-spacing: 0.02em;
+        }
+
+        .hero .subtitle {
+            font-size: clamp(1rem, 2.4vw, 1.2rem);
+            color: var(--text-muted);
+            margin-bottom: 36px;
+            max-width: 540px;
+            line-height: 1.65;
+        }
+
+        .cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            color: #042f2e;
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 14px;
+            box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.4), 0 12px 40px var(--accent-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.55), 0 16px 48px rgba(45, 212, 191, 0.45);
+        }
+
+        .cta-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        .hero-note {
+            margin-top: 28px;
+            font-size: 0.88rem;
+            color: #64748b;
+            max-width: 420px;
+            line-height: 1.5;
+        }
+
+        .features {
+            padding: 88px 22px;
+            background: var(--bg-deep);
+            position: relative;
+        }
+
+        .features::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(900px, 90%);
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+
+        .features-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.65rem, 4vw, 2.35rem);
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .section-desc {
+            text-align: center;
+            color: var(--text-muted);
+            max-width: 620px;
+            margin: 0 auto 52px;
+            font-size: 1.05rem;
+            line-height: 1.65;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 22px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 32px 26px;
+            transition: border-color 0.25s, transform 0.25s;
+            backdrop-filter: blur(12px);
+        }
+
+        .feature-card:hover {
+            border-color: rgba(45, 212, 191, 0.35);
+            transform: translateY(-3px);
+        }
+
+        .feature-card .icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            line-height: 1;
+        }
+
+        .feature-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ccfbf1;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.96rem;
+            line-height: 1.62;
+        }
+
+        .checklist {
+            padding: 88px 22px;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% 100%, rgba(45, 212, 191, 0.06) 0%, transparent 50%),
+                #0a0f1a;
+        }
+
+        .checklist-inner {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .checklist h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.5rem, 3.5vw, 2rem);
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .checklist ul {
+            list-style: none;
+        }
+
+        .checklist li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            line-height: 1.55;
+        }
+
+        .checklist li:last-child { border-bottom: none; }
+
+        .checklist li::before {
+            content: '✓';
+            flex-shrink: 0;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-dim);
+            color: var(--accent);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .about {
+            padding: 80px 22px;
+            text-align: center;
+            background: var(--bg-deep);
+        }
+
+        .about-inner {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .about-inner p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.85;
+            margin-bottom: 18px;
+        }
+
+        .info-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 36px;
+        }
+
+        .info-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+        }
+
+        .info-chip .label {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        footer {
+            background: #050810;
+            border-top: 1px solid var(--border);
+            padding: 32px 22px;
+            text-align: center;
+        }
+
+        footer .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            margin-bottom: 14px;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+
+        footer a:hover { text-decoration: underline; }
+
+        footer p {
+            color: #475569;
+            font-size: 0.84rem;
+        }
+
+        @media (max-width: 600px) {
+            .hero { min-height: 92vh; padding: 36px 16px; }
+            .features { padding: 56px 16px; }
+            .checklist { padding: 56px 16px; }
+            .info-row { gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="scanlines" aria-hidden="true"></div>
+
+<section class="hero">
+    <div class="barcode-deco" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <span class="badge">100% Offline · No account</span>
+    <h1>Flow my product<br><span class="line2">business</span></h1>
+    <p class="tagline">Inventory, Barcode &amp; Reports</p>
+    <p class="subtitle">Manage your shop inventory with one tap. Scan barcodes, track stock, get low-stock alerts, and view weekly reports — everything stays on your device.</p>
+    <div class="cta-row">
+        <a class="cta-btn" href="https://apps.apple.com/us/app/flow-my-product-business/id6761392255?uo=4">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            Download on the App Store
+        </a>
+    </div>
+    <p class="hero-note">Free for iPhone and iPad. Built for grocery, electronics, and small retail — simple, fast, and private.</p>
+</section>
+
+<section class="features">
+    <div class="features-inner">
+        <h2 class="section-title">Built for the counter</h2>
+        <p class="section-desc">Flow is the simplest way to run day-to-day stock: scan in seconds, see what is low, and understand movement with clear weekly charts.</p>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="icon" aria-hidden="true">📷</div>
+                <h3>Scan barcodes instantly</h3>
+                <p>Point your camera at EAN-8, EAN-13, UPC, Code 128, or QR codes to add products or check levels in seconds.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon" aria-hidden="true">📉</div>
+                <h3>Never run out</h3>
+                <p>Set custom low-stock thresholds per product and get automatic alerts before items run out.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon" aria-hidden="true">📊</div>
+                <h3>Weekly reports</h3>
+                <p>Every week, Flow generates a visual report with charts for what came in, what went out, and what needs restocking.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon" aria-hidden="true">🏪</div>
+                <h3>Small shops first</h3>
+                <p>Whether you run a grocery, electronics counter, or any retail stall, the workflow stays minimal — no clutter.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon" aria-hidden="true">📦</div>
+                <h3>Full product control</h3>
+                <p>Categories, images, pricing, stock in/out with transaction history — all organized in one place.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon" aria-hidden="true">🌙</div>
+                <h3>Dark mode &amp; languages</h3>
+                <p>Dark mode, CSV import/export, full Arabic and English support — work the way your shop works.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="checklist">
+    <div class="checklist-inner">
+        <h2>Everything local. Nothing hidden.</h2>
+        <ul>
+            <li>Works fully offline — no signal required at the register.</li>
+            <li>No sign-up and no subscription; install and start scanning.</li>
+            <li>Your inventory data remains on your device (see our Privacy Policy for details).</li>
+            <li>Requires iOS / iPadOS 18.2 or later (and compatible Mac / Apple Vision per App Store listing).</li>
+        </ul>
+    </div>
+</section>
+
+<section class="about">
+    <div class="about-inner">
+        <h2 class="section-title">About the app</h2>
+        <p><strong>Flow my product business</strong> is designed for owners who need reliable stock counts without enterprise software. It replaces spiral notebooks and guesswork with barcode-driven records and gentle notifications — so you can reorder before shelves go empty.</p>
+        <p>The experience is intentionally lightweight: open the app, scan, adjust quantity, and move on. Weekly summaries turn raw movements into a quick visual story you can act on.</p>
+        <div class="info-row">
+            <div class="info-chip"><span class="label">Price:</span> Free</div>
+            <div class="info-chip"><span class="label">Category:</span> Business</div>
+            <div class="info-chip"><span class="label">Size:</span> ~3.2 MB</div>
+            <div class="info-chip"><span class="label">Age:</span> 9+</div>
+            <div class="info-chip"><span class="label">Seller:</span> Said Lamaarague</div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <nav class="nav-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://apps.apple.com/us/app/flow-my-product-business/id6761392255?uo=4">App Store</a>
+        <a href="https://loowz.com/">Developer</a>
+    </nav>
+    <p>&copy; Flow my product business. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

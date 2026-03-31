@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy — Flow my product business</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --paper: #f1f5f9;
+            --ink: #0f172a;
+            --ink-soft: #334155;
+            --teal: #0f766e;
+            --teal-light: #ccfbf1;
+            --rule: #cbd5e1;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', system-ui, sans-serif;
+            background: var(--paper);
+            color: var(--ink-soft);
+            line-height: 1.75;
+        }
+
+        .shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+        }
+
+        aside {
+            position: sticky;
+            top: 0;
+            align-self: start;
+            min-height: 100vh;
+            padding: 32px 24px;
+            background: var(--ink);
+            color: #e2e8f0;
+        }
+
+        aside .brand {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: -0.02em;
+            color: #fff;
+            margin-bottom: 8px;
+            line-height: 1.25;
+        }
+
+        aside .brand-sub {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 36px;
+        }
+
+        aside nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        aside nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.88rem;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border-left: 3px solid transparent;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        aside nav a:hover {
+            background: rgba(45, 212, 191, 0.12);
+            color: #5eead4;
+        }
+
+        aside .back {
+            margin-top: auto;
+            padding-top: 40px;
+            display: block;
+            color: #64748b;
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+
+        aside .back:hover { color: #5eead4; }
+
+        .content-wrap {
+            padding: 48px 48px 80px;
+            max-width: 720px;
+        }
+
+        .doc-meta {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .content-wrap h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2rem, 4vw, 2.6rem);
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -0.03em;
+            margin-bottom: 12px;
+        }
+
+        .lede {
+            font-size: 1.1rem;
+            color: var(--ink-soft);
+            margin-bottom: 40px;
+            line-height: 1.7;
+        }
+
+        article {
+            scroll-margin-top: 24px;
+            margin-bottom: 40px;
+        }
+
+        article h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--teal);
+            margin-bottom: 14px;
+        }
+
+        article p {
+            margin-bottom: 14px;
+            font-size: 0.98rem;
+        }
+
+        article ul {
+            margin: 12px 0 16px 20px;
+            font-size: 0.97rem;
+        }
+
+        article li { margin-bottom: 8px; }
+
+        .callout {
+            background: var(--teal-light);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin: 24px 0;
+            border: 1px solid rgba(15, 118, 110, 0.2);
+        }
+
+        .callout strong {
+            color: var(--teal);
+            display: block;
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .callout p {
+            margin: 0;
+            color: var(--ink-soft);
+            font-size: 0.95rem;
+        }
+
+        .mobile-toc {
+            display: none;
+        }
+
+        .page-foot {
+            margin-top: 56px;
+            padding-top: 24px;
+            border-top: 1px solid var(--rule);
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .page-foot a {
+            color: var(--teal);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .page-foot a:hover { text-decoration: underline; }
+
+        @media (max-width: 880px) {
+            .shell { grid-template-columns: 1fr; }
+            aside {
+                position: relative;
+                min-height: auto;
+                padding: 24px 20px;
+            }
+            aside nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            aside nav a {
+                border-left: none;
+                border-bottom: 2px solid transparent;
+            }
+            aside .back { padding-top: 20px; }
+            .content-wrap { padding: 32px 22px 64px; }
+            .mobile-toc { display: block; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="shell">
+    <aside>
+        <div class="brand">Flow my product business</div>
+        <div class="brand-sub">Privacy overview</div>
+        <nav>
+            <a href="#summary">At a glance</a>
+            <a href="#local">Your data stays local</a>
+            <a href="#collection">What we do not collect</a>
+            <a href="#permissions">Camera &amp; notifications</a>
+            <a href="#children">Age &amp; minors</a>
+            <a href="#changes">Updates</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <a class="back" href="index.html">← Back to app page</a>
+    </aside>
+
+    <main class="content-wrap">
+        <p class="doc-meta">Document version 1.0 · Effective March 31, 2026</p>
+        <h1>Privacy Policy</h1>
+        <p class="lede">This page describes how <strong style="color:var(--ink);">Flow my product business</strong> (the “App”), offered by <strong style="color:var(--ink);">Said Lamaarague</strong>, treats information when you use it on Apple devices. The App is built around offline inventory management; privacy is part of that design.</p>
+
+        <article id="summary">
+            <h2>At a glance</h2>
+            <div class="callout">
+                <strong>Aligned with App Store disclosure</strong>
+                <p>The developer does not collect data from this app for advertising profiles or remote analytics. Your product records are processed and stored on your device unless you explicitly export or share them yourself.</p>
+            </div>
+            <p>If Apple’s product page lists additional privacy labels, those labels control over generic statements on this site. You can also review the developer’s policy at <a href="https://loowz.com/privacy/" style="color:var(--teal);">loowz.com/privacy</a>.</p>
+        </article>
+
+        <article id="local">
+            <h2>Your data stays on your device</h2>
+            <p>Inventory entries, barcodes, images you attach, prices, categories, stock movements, and generated weekly report snapshots are stored locally using Apple’s on-device storage mechanisms. Operating the App does not require creating an account with us.</p>
+            <p>Because core functionality is offline-first, routine use does not send your stock ledger to our servers — we do not operate a cloud backend for your inventory inside the App as described on the store listing.</p>
+        </article>
+
+        <article id="collection">
+            <h2>What we do not collect</h2>
+            <p>Flow my product business is not designed to harvest personally identifiable information for marketing. In ordinary use you should expect:</p>
+            <ul>
+                <li>No mandatory email, phone number, or social login inside the App.</li>
+                <li>No requirement to upload a customer list or employee directory to use scanning and stock features.</li>
+                <li>No behavioral advertising stack tied to your SKU-level data as part of the default experience described for this App.</li>
+            </ul>
+            <p>If you voluntarily email the developer (for example, support questions), that communication is subject to normal email handling and is outside the App’s local database.</p>
+        </article>
+
+        <article id="permissions">
+            <h2>Camera &amp; notifications</h2>
+            <p><strong>Camera:</strong> Used to scan barcodes (and related symbols supported by the App). Images from the camera are processed to decode codes; we do not describe a separate server upload path for those frames within the App’s offline model.</p>
+            <p><strong>Notifications:</strong> Local notifications may be used for low-stock reminders you configure. These alerts are scheduled on your device and are not a form of remote push marketing from us by default.</p>
+            <p>You can change or revoke camera and notification permission at any time in iOS / iPadOS Settings.</p>
+        </article>
+
+        <article id="children">
+            <h2>Age &amp; minors</h2>
+            <p>The App is rated 9+ on the App Store. It is intended for shop owners and staff managing inventory, not as a social network or child-directed service. Parents and guardians should supervise device use as appropriate.</p>
+        </article>
+
+        <article id="changes">
+            <h2>Updates to this policy</h2>
+            <p>We may revise this page when the App’s features or platform rules change. The “Effective” date at the top will be updated. Continued use after changes constitutes acceptance of the revised policy; material changes may also be reflected on the App Store listing or developer site.</p>
+        </article>
+
+        <article id="contact">
+            <h2>Contact</h2>
+            <p>Questions about this policy or the App’s privacy practices:</p>
+            <ul>
+                <li><strong>Developer:</strong> Said Lamaarague</li>
+                <li><strong>Website:</strong> <a href="https://loowz.com/" style="color:var(--teal);">loowz.com</a></li>
+                <li><strong>Privacy (developer):</strong> <a href="https://loowz.com/privacy/" style="color:var(--teal);">loowz.com/privacy</a></li>
+                <li><strong>App Store:</strong> <a href="https://apps.apple.com/us/app/flow-my-product-business/id6761392255?uo=4" style="color:var(--teal);">Flow my product business</a></li>
+            </ul>
+        </article>
+
+        <div class="page-foot">
+            <p><a href="index.html">App overview</a> · <a href="privacy.html">Privacy Policy</a></p>
+            <p>&copy; Flow my product business</p>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>
